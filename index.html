@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, PRIOM SIR! - A Statistical Journey</title>
+    <style>
+        /* --- Core Styling & Variables --- */
+        :root {
+            --bg-dark: #0a081a;
+            --bg-light: #1c1845;
+            --text-main: #e2e8f0;
+            --accent-orange: #ff8c00;
+            --accent-blue: #00e5ff;
+            --accent-purple: #9d4edd;
+            --glow-orange: 0 0 15px rgba(255, 140, 0, 0.6);
+            --glow-blue: 0 0 15px rgba(0, 229, 255, 0.6);
+            --font-main: 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'Courier New', monospace;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-light) 100%);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* Fullscreen Canvas Backgrounds */
+        #bg-canvas, #fireworks-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #bg-canvas { z-index: -2; }
+        #fireworks-canvas { z-index: 100; }
+
+        /* --- Initialization Overlay --- */
+        #init-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 8, 26, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            backdrop-filter: blur(5px);
+            transition: opacity 1s ease;
+        }
+        .init-btn {
+            background: transparent;
+            border: 2px solid var(--accent-orange);
+            color: var(--accent-orange);
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-family: var(--font-mono);
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: var(--glow-orange);
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+        .init-btn:hover {
+            background: var(--accent-orange);
+            color: var(--bg-dark);
+            box-shadow: 0 0 30px var(--accent-orange);
+        }
+
+        /* --- Main Layout --- */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 40px;
+        }
+
+        /* --- Header Section --- */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            z-index: 2;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #d1d5db;
+        }
+        .gradient-text {
+            display: block;
+            font-size: clamp(4rem, 8vw, 7rem);
+            font-weight: 900;
+            background: linear-gradient(to right, #ffb347, #ff7b00, #c288f6, #00e5ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(255, 140, 0, 0.4));
+            margin-top: -10px;
+        }
+        .subtitle {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            max-width: 800px;
+            margin: 15px auto 0;
+            line-height: 1.4;
+            color: #cbd5e1;
+            font-weight: 300;
+        }
+
+        /* --- Section Containers --- */
+        .viz-section {
+            width: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /* --- Interactive Curve --- */
+        #curve-container {
+            width: 100%;
+            height: 300px;
+            position: relative;
+        }
+        #curve-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+        .axis-line {
+            position: absolute;
+            background: rgba(255,255,255,0.2);
+        }
+        .axis-x { bottom: 20px; left: 10%; right: 10%; height: 1px; }
+        .axis-y { bottom: 20px; top: 10%; left: 50%; width: 1px; }
+
+        /* --- Scatter Plot (PIKU DA) --- */
+        #scatter-container {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            margin-top: 20px;
+        }
+        #scatter-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center;
+            z-index: -1;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+        }
+
+        /* --- Markov Chain Game --- */
+        .markov-title {
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: #a0aec0;
+            margin-bottom: 30px;
+        }
+        .markov-chain {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+        }
+        /* Connective Lines (SVG) */
+        .chain-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .path-line {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 2;
+            transition: stroke 0.5s, filter 0.5s;
+        }
+        .path-line.active {
+            stroke: var(--accent-orange);
+            filter: drop-shadow(0 0 5px var(--accent-orange));
+        }
+
+        .node {
+            position: relative;
+            z-index: 1;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            background: rgba(10, 8, 26, 0.8);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+        }
+        .node small {
+            font-size: 0.6rem;
+            color: #aaa;
+            font-weight: normal;
+            margin-top: 4px;
+        }
+        
+        /* Node States */
+        .node.locked { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        .node.available { border-color: var(--accent-blue); box-shadow: var(--glow-blue), inset 0 0 15px rgba(0,229,255,0.2); animation: pulse-blue 2s infinite; }
+        .node.completed { border-color: var(--accent-orange); box-shadow: var(--glow-orange), inset 0 0 15px rgba(255,140,0,0.2); background: rgba(255, 140, 0, 0.1); color: #fff;}
+        .node.completed small { color: #ffd1a3; }
+
+        @keyframes pulse-blue {
+            0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 229, 255, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+        }
+
+        /* --- 3D Floating Symbols --- */
+        .floating-symbols {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            perspective: 1000px;
+        }
+        .symbol {
+            position: absolute;
+            font-family: 'Times New Roman', Times, serif; /* Math look */
+            font-size: 4rem;
+            font-weight: bold;
+            color: rgba(255, 255, 255, 0.7);
+            text-shadow: 2px 2px 5px rgba(0,0,0,0.5);
+            /* Gradient applied via CSS background clip on text */
+            background: linear-gradient(45deg, #ffb347, #c288f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 8px rgba(255,255,255,0.2));
+            animation: float 20s infinite linear;
+            transform-style: preserve-3d;
+        }
+        
+        /* Symbol Positioning & Specific Animations */
+        .sym-pi { top: 30%; right: 10%; font-size: 5rem; animation-duration: 25s; }
+        .sym-sigma { bottom: 40%; right: 5%; font-size: 6rem; animation-duration: 30s; animation-direction: reverse; background: linear-gradient(45deg, #00e5ff, #9d4edd); -webkit-background-clip: text;}
+        .sym-int { bottom: 15%; left: 5%; font-size: 7rem; animation-duration: 22s; background: linear-gradient(45deg, #2fb5fc, #ff7b00); -webkit-background-clip: text;}
+        .sym-mu { bottom: 5%; left: 30%; font-size: 4rem; animation-duration: 18s; }
+        .sym-small-sigma { bottom: 5%; right: 15%; font-size: 4.5rem; animation-duration: 28s; }
+
+        @keyframes float {
+            0% { transform: translateZ(0) rotateX(0) rotateY(0) translateY(0); }
+            33% { transform: translateZ(50px) rotateX(20deg) rotateY(30deg) translateY(-20px); }
+            66% { transform: translateZ(-30px) rotateX(-10deg) rotateY(-20deg) translateY(20px); }
+            100% { transform: translateZ(0) rotateX(0) rotateY(0) translateY(0); }
+        }
+
+        /* --- Easter Egg Trigger --- */
+        .easter-egg-trigger {
+            position: absolute;
+            bottom: 30%;
+            right: 15%;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            color: rgba(255,255,255,0.3);
+            transform: rotate(-15deg);
+            cursor: pointer;
+            transition: color 0.3s;
+            z-index: 10;
+        }
+        .easter-egg-trigger:hover { color: var(--accent-blue); }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .node { width: 70px; height: 70px; font-size: 0.6rem; }
+            .markov-chain { gap: 10px; }
+            #curve-container { height: 200px; }
+            #scatter-container { height: 150px; }
+            .symbol { font-size: 2.5rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Initialization Screen (For Audio Context & Context Setting) -->
+    <div id="init-overlay">
+        <h2 style="font-family: var(--font-mono); color: #fff; margin-bottom: 30px; font-weight: normal; letter-spacing: 1px;">INITIALIZING STATISTICAL ENVIRONMENT...</h2>
+        <button class="init-btn" onclick="startExperience()">Compute Birthday</button>
+    </div>
+
+    <!-- Background Layers -->
+    <canvas id="bg-canvas"></canvas>
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- Floating 3D Mathematical Symbols -->
+    <div class="floating-symbols">
+        <div class="symbol sym-pi">π</div>
+        <div class="symbol sym-sigma">Σ</div>
+        <div class="symbol sym-int">∫</div>
+        <div class="symbol sym-mu">μ</div>
+        <div class="symbol sym-small-sigma">σ</div>
+    </div>
+
+    <div class="container" id="main-content" style="opacity: 0; transition: opacity 2s;">
+        
+        <header>
+            <h1>Happy Birthday,</h1>
+            <span class="gradient-text">PRIOM SIR!</span>
+            <p class="subtitle">You believe in us and inspire us<br>to pursue our dreams into the future.</p>
+        </header>
+
+        <!-- Section 1: Interactive Normal Distribution -->
+        <section class="viz-section">
+            <div id="curve-container">
+                <canvas id="curve-canvas"></canvas>
+                <div class="axis-line axis-x"></div>
+                <div class="axis-line axis-y"></div>
+            </div>
+            <div style="font-family: var(--font-mono); font-size: 0.7rem; color: #666; margin-top: -10px;">Hover to shift mean (μ)</div>
+        </section>
+
+        <!-- Section 2: Particle Scatter Plot Forming Text -->
+        <section class="viz-section">
+            <div id="scatter-container">
+                <div class="grid-bg"></div>
+                <canvas id="scatter-canvas"></canvas>
+                <!-- Pseudo axes for styling -->
+                <div style="position: absolute; left: 0; top: 50%; width: 100%; height: 1px; background: rgba(255,255,255,0.1);"></div>
+                <div style="position: absolute; left: 10%; top: 0; width: 1px; height: 100%; background: rgba(255,255,255,0.1);"></div>
+            </div>
+        </section>
+
+        <!-- Section 3: Interactive Markov Chain Game -->
+        <section class="viz-section" style="margin-top: 40px; padding-bottom: 50px;">
+            <div class="markov-title">Markov Chain Birthday Journey</div>
+            <div class="markov-chain" id="markov-board">
+                
+                <!-- SVG for lines drawn dynamically via JS based on positions -->
+                <svg class="chain-svg" id="chain-svg"></svg>
+
+                <div class="node available" id="node-0" data-state="0" style="transform: translateY(20px);">
+                    BIRTH<br><small>(25th May)</small>
+                </div>
+                <div class="node locked" id="node-1" data-state="1" style="transform: translateY(-20px);">
+                    DREAMS
+                </div>
+                <div class="node locked" id="node-2" data-state="2" style="transform: translateY(10px);">
+                    INSPIRATION
+                </div>
+                <div class="node locked" id="node-3" data-state="3" style="transform: translateY(-15px);">
+                    ACHIEVEMENT
+                </div>
+                <div class="node locked" id="node-4" data-state="4" style="transform: translateY(25px);">
+                    FUTURE
+                </div>
+            </div>
+            
+            <div class="easter-egg-trigger" onclick="triggerEasterEgg()">CENTRAL LIMIT THEOREM: n → ∞</div>
+        </section>
+
+    </div>
+
+    <script>
+        /**
+         * Core Application Logic
+         */
+        const App = {
+            audioCtx: null,
+            isExperienceStarted: false,
+            width: window.innerWidth,
+            height: window.innerHeight,
+
+            init() {
+                // Setup Background Canvas
+                this.bg = new Starfield('bg-canvas');
+                
+                // Setup Visualizations
+                this.curve = new NormalDistributionCurve('curve-canvas');
+                this.scatter = new ScatterText('scatter-canvas', 'PIKU DA');
+                
+                // Setup Game & Effects
+                this.markov = new MarkovGame();
+                this.fireworks = new FireworksSystem('fireworks-canvas');
+
+                // Handle Resizing
+                window.addEventListener('resize', () => {
+                    this.width = window.innerWidth;
+                    this.height = window.innerHeight;
+                    this.bg.resize(this.width, this.height);
+                    this.curve.resize();
+                    this.scatter.resize();
+                    this.fireworks.resize(this.width, this.height);
+                    this.markov.drawLines(); // Redraw connecting lines on resize
+                });
+
+                // Start Animation Loop
+                this.animate();
+            },
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+                if(!this.isExperienceStarted) return;
+                
+                this.bg.draw();
+                this.curve.draw();
+                this.scatter.draw();
+                this.fireworks.draw();
+            },
+
+            startAudio() {
+                if (this.audioCtx) return;
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.audioCtx = new AudioContext();
+                this.generativeMusic = new StatisticalMusic(this.audioCtx);
+                this.generativeMusic.start();
+            }
+        };
+
+        // --- Entry Point ---
+        function startExperience() {
+            document.getElementById('init-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('init-overlay').style.display = 'none';
+                document.getElementById('main-content').style.opacity = '1';
+                App.isExperienceStarted = true;
+                App.startAudio();
+                
+                // Trigger initial animations
+                App.scatter.assemble();
+            }, 1000);
+        }
+
+        // Initialize App objects on load
+        window.onload = () => App.init();
+
+
+        /**
+         * 1. Background Starfield (Subtle motion)
+         */
+        class Starfield {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.stars = [];
+                this.resize(window.innerWidth, window.innerHeight);
+                this.initStars();
+            }
+            resize(w, h) {
+                this.canvas.width = w;
+                this.canvas.height = h;
+            }
+            initStars() {
+                for(let i=0; i<150; i++) {
+                    this.stars.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        radius: Math.random() * 1.5,
+                        vx: (Math.random() - 0.5) * 0.2,
+                        vy: (Math.random() - 0.5) * 0.2,
+                        alpha: Math.random()
+                    });
+                }
+            }
+            draw() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.stars.forEach(star => {
+                    star.x += star.vx;
+                    star.y += star.vy;
+                    // Wrap around
+                    if(star.x < 0) star.x = this.canvas.width;
+                    if(star.x > this.canvas.width) star.x = 0;
+                    if(star.y < 0) star.y = this.canvas.height;
+                    if(star.y > this.canvas.height) star.y = 0;
+
+                    this.ctx.beginPath();
+                    this.ctx.arc(star.x, star.y, star.radius, 0, Math.PI*2);
+                    this.ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha * 0.5})`;
+                    this.ctx.fill();
+                });
+            }
+        }
+
+        /**
+         * 2. Interactive Normal Distribution Curve
+         * Formula: f(x) = (1 / (σ√(2π))) * e^(-0.5 * ((x-μ)/σ)^2)
+         */
+        class NormalDistributionCurve {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.container = this.canvas.parentElement;
+                
+                this.mu = 0; // Mean, controlled by mouse
+                this.sigma = 1.2; // Standard deviation
+                this.targetMu = 0;
+                
+                this.points = []; // Pre-calculate points for performance
+                this.numPoints = 200;
+                
+                this.resize();
+                
+                // Interaction
+                this.canvas.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    // Map mouse X (0 to width) to mu (-2 to 2)
+                    this.targetMu = ((x / this.width) * 4) - 2;
+                });
+                this.canvas.addEventListener('mouseleave', () => {
+                    this.targetMu = 0; // Return to center
+                });
+            }
+
+            resize() {
+                const rect = this.container.getBoundingClientRect();
+                this.width = rect.width;
+                this.height = rect.height;
+                // Handle high DPI displays for crisp rendering
+                const dpr = window.devicePixelRatio || 1;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.ctx.scale(dpr, dpr);
+            }
+
+            // Normal PDF function
+            pdf(x, mu, sigma) {
+                const variance = sigma * sigma;
+                return (1 / Math.sqrt(2 * Math.PI * variance)) * Math.exp(-Math.pow(x - mu, 2) / (2 * variance));
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                
+                // Smoothly interpolate mu
+                this.mu += (this.targetMu - this.mu) * 0.1;
+
+                const domain = 5; // Graph from -domain to +domain
+                const scaleY = this.height * 2.5; // Visual scaling factor
+                
+                // Draw dotted fill area first (simulating the image design)
+                this.ctx.beginPath();
+                for(let i=0; i<this.numPoints; i++) {
+                    let mapX = (i / this.numPoints) * (domain*2) - domain;
+                    let yVal = this.pdf(mapX, this.mu, this.sigma);
+                    let xPx = (i / this.numPoints) * this.width;
+                    let yPx = this.height - (yVal * scaleY) - 20; // 20px padding from bottom
+                    
+                    // Draw vertical dotted lines representing area/data points
+                    if(i % 3 === 0 && yVal > 0.05) {
+                        this.ctx.moveTo(xPx, this.height - 20);
+                        this.ctx.lineTo(xPx, yPx);
+                    }
+                }
+                this.ctx.strokeStyle = 'rgba(255, 140, 0, 0.15)';
+                this.ctx.setLineDash([2, 4]);
+                this.ctx.stroke();
+                this.ctx.setLineDash([]); // Reset
+
+                // Draw main glowing curve
+                this.ctx.beginPath();
+                for(let i=0; i<this.numPoints; i++) {
+                    let mapX = (i / this.numPoints) * (domain*2) - domain;
+                    let yVal = this.pdf(mapX, this.mu, this.sigma);
+                    let xPx = (i / this.numPoints) * this.width;
+                    let yPx = this.height - (yVal * scaleY) - 20;
+                    
+                    if(i===0) this.ctx.moveTo(xPx, yPx);
+                    else this.ctx.lineTo(xPx, yPx);
+                }
+                
+                // Gradient stroke
+                const grad = this.ctx.createLinearGradient(0, 0, this.width, 0);
+                grad.addColorStop(0, '#ff7b00');
+                grad.addColorStop(0.5, '#ffd1a3');
+                grad.addColorStop(1, '#00e5ff');
+                
+                this.ctx.strokeStyle = grad;
+                this.ctx.lineWidth = 3;
+                this.ctx.lineCap = 'round';
+                this.ctx.lineJoin = 'round';
+                
+                // Add Glow
+                this.ctx.shadowBlur = 15;
+                this.ctx.shadowColor = '#ff7b00';
+                this.ctx.stroke();
+                this.ctx.shadowBlur = 0; // reset
+            }
+        }
+
+        /**
+         * 3. Scatter Plot Text (Particles reforming into words)
+         */
+        class ScatterText {
+            constructor(canvasId, text) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.container = this.canvas.parentElement;
+                this.text = text;
+                this.particles = [];
+                this.state = 'scattered'; // 'scattered' or 'assembled'
+                
+                this.resize();
+            }
+
+            resize() {
+                const rect = this.container.getBoundingClientRect();
+                this.width = rect.width;
+                this.height = rect.height;
+                const dpr = window.devicePixelRatio || 1;
+                this.canvas.width = this.width * dpr;
+                this.canvas.height = this.height * dpr;
+                this.ctx.scale(dpr, dpr);
+                
+                if (App.isExperienceStarted) this.initParticles();
+            }
+
+            initParticles() {
+                this.particles = [];
+                // Create a temporary offscreen canvas to render text and extract pixel data
+                const offCanvas = document.createElement('canvas');
+                const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+                offCanvas.width = this.width;
+                offCanvas.height = this.height;
+                
+                offCtx.fillStyle = 'white';
+                // Adjust font size based on container width
+                const fontSize = Math.min(this.width / 5, 120); 
+                offCtx.font = `900 ${fontSize}px var(--font-main)`;
+                offCtx.textAlign = 'center';
+                offCtx.textBaseline = 'middle';
+                offCtx.fillText(this.text, this.width / 2, this.height / 2);
+                
+                const imgData = offCtx.getImageData(0, 0, this.width, this.height).data;
+                
+                // Step defines particle density (higher = fewer particles)
+                const step = 4; 
+                
+                for(let y=0; y<this.height; y+=step) {
+                    for(let x=0; x<this.width; x+=step) {
+                        const alpha = imgData[(y * this.width + x) * 4 + 3];
+                        if(alpha > 128) {
+                            // Point belongs to text
+                            this.particles.push({
+                                targetX: x,
+                                targetY: y,
+                                // Start scattered randomly
+                                x: Math.random() * this.width,
+                                y: Math.random() * this.height,
+                                vx: (Math.random() - 0.5) * 10,
+                                vy: (Math.random() - 0.5) * 10,
+                                radius: Math.random() * 1.5 + 0.5,
+                                color: Math.random() > 0.5 ? '#ffb347' : '#ffd1a3' // Golden/Orange mix
+                            });
+                        }
+                    }
+                }
+            }
+
+            assemble() {
+                this.state = 'assembled';
+                if(this.particles.length === 0) this.initParticles();
+            }
+
+            draw() {
+                this.ctx.clearRect(0, 0, this.width, this.height);
+                
+                if(this.particles.length === 0) return;
+
+                const friction = 0.85;
+                const spring = 0.05;
+
+                this.ctx.beginPath();
+                for(let i=0; i<this.particles.length; i++) {
+                    let p = this.particles[i];
+                    
+                    if(this.state === 'assembled') {
+                        // Physics: spring towards target
+                        let dx = p.targetX - p.x;
+                        let dy = p.targetY - p.y;
+                        p.vx += dx * spring;
+                        p.vy += dy * spring;
+                        p.vx *= friction;
+                        p.vy *= friction;
+                        
+                        p.x += p.vx;
+                        p.y += p.vy;
+                    } else {
+                        // Brownian motion when scattered
+                        p.x += (Math.random() - 0.5) * 2;
+                        p.y += (Math.random() - 0.5) * 2;
+                    }
+
+                    // Render as small glowing dots
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.moveTo(p.x, p.y);
+                    this.ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+                }
+                
+                this.ctx.shadowBlur = 4;
+                this.ctx.shadowColor = '#ff7b00';
+                this.ctx.fill();
+                this.ctx.shadowBlur = 0;
+            }
+        }
+
+        /**
+         * 4. Markov Chain Birthday Journey Game
+         */
+        class MarkovGame {
+            constructor() {
+                this.currentState = 0; // 0 to 4
+                this.nodes = [];
+                for(let i=0; i<=4; i++) {
+                    this.nodes.push(document.getElementById(`node-${i}`));
+                }
+                this.svg = document.getElementById('chain-svg');
+                
+                this.setupInteractions();
+                // Need to wait for layout to settle before drawing lines
+                setTimeout(() => this.drawLines(), 100); 
+            }
+
+            setupInteractions() {
+                this.nodes.forEach((node, index) => {
+                    node.addEventListener('click', () => this.handleNodeClick(index));
+                });
+            }
+
+            handleNodeClick(index) {
+                // Can only click the *next* available state
+                if(index === this.currentState + 1) {
+                    this.transitionTo(index);
+                } else if (index <= this.currentState) {
+                    // Feedback for already completed nodes
+                    this.nodes[index].style.transform = `scale(1.1) translateY(${this.nodes[index].style.transform.match(/translateY\((.*?)\)/)?.[1] || '0'})`;
+                    setTimeout(() => {
+                        this.nodes[index].style.transform = `scale(1) translateY(${this.nodes[index].style.transform.match(/translateY\((.*?)\)/)?.[1] || '0'})`;
+                    }, 200);
+                } else {
+                    // Feedback for locked nodes (shake)
+                     this.nodes[index].style.transform = `translateX(5px) translateY(${this.nodes[index].style.transform.match(/translateY\((.*?)\)/)?.[1] || '0'})`;
+                     setTimeout(() => {
+                        this.nodes[index].style.transform = `translateX(-5px) translateY(${this.nodes[index].style.transform.match(/translateY\((.*?)\)/)?.[1] || '0'})`;
+                        setTimeout(() => {
+                            this.nodes[index].style.transform = `translateX(0px) translateY(${this.nodes[index].style.transform.match(/translateY\((.*?)\)/)?.[1] || '0'})`;
+                        }, 50);
+                     }, 50);
+                }
+            }
+
+            transitionTo(newStateIndex) {
+                // Update old state
+                this.nodes[this.currentState].classList.remove('available');
+                this.nodes[this.currentState].classList.add('completed');
+                
+                // Play sound
+                if(App.generativeMusic) App.generativeMusic.playBlip(400 + newStateIndex*100);
+
+                this.currentState = newStateIndex;
+
+                // Update new state
+                const newNode = this.nodes[this.currentState];
+                newNode.classList.remove('locked');
+                
+                if (this.currentState === 4) {
+                    // Reached the end!
+                    newNode.classList.add('completed');
+                    this.triggerWin();
+                } else {
+                    newNode.classList.add('available');
+                }
+
+                this.drawLines(); // Update line colors
+            }
+
+            drawLines() {
+                const boardRect = document.getElementById('markov-board').getBoundingClientRect();
+                this.svg.innerHTML = ''; // Clear existing
+                
+                // Draw connecting paths
+                for(let i=0; i<this.nodes.length - 1; i++) {
+                    const n1 = this.nodes[i].getBoundingClientRect();
+                    const n2 = this.nodes[i+1].getBoundingClientRect();
+                    
+                    // Calculate center points relative to SVG container
+                    const p1 = { x: n1.left - boardRect.left + n1.width/2, y: n1.top - boardRect.top + n1.height/2 };
+                    const p2 = { x: n2.left - boardRect.left + n2.width/2, y: n2.top - boardRect.top + n2.height/2 };
+                    
+                    // Create curved path (bezier)
+                    const controlOffset = 40;
+                    // Alternating curve direction for visual interest
+                    const dy = (i % 2 === 0) ? -controlOffset : controlOffset;
+                    
+                    const pathString = `M ${p1.x} ${p1.y} Q ${(p1.x + p2.x)/2} ${(p1.y + p2.y)/2 + dy}, ${p2.x} ${p2.y}`;
+                    
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', pathString);
+                    path.setAttribute('class', `path-line ${i < this.currentState ? 'active' : ''}`);
+                    
+                    // Add arrowhead marker definition if not exists
+                    if(!document.getElementById('arrowhead')) {
+                         const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+                         const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+                         marker.setAttribute('id', 'arrowhead');
+                         marker.setAttribute('markerWidth', '10');
+                         marker.setAttribute('markerHeight', '7');
+                         marker.setAttribute('refX', '25'); // offset from center of next circle
+                         marker.setAttribute('refY', '3.5');
+                         marker.setAttribute('orient', 'auto');
+                         
+                         const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                         polygon.setAttribute('points', '0 0, 10 3.5, 0 7');
+                         polygon.setAttribute('fill', i < this.currentState ? 'var(--accent-orange)' : 'rgba(255,255,255,0.3)');
+                         
+                         marker.appendChild(polygon);
+                         defs.appendChild(marker);
+                         this.svg.appendChild(defs);
+                    }
+                    path.setAttribute('marker-end', 'url(#arrowhead)');
+                    this.svg.appendChild(path);
+                }
+            }
+
+            triggerWin() {
+                App.fireworks.startCelebration();
+                if(App.generativeMusic) {
+                    App.generativeMusic.playChord([440, 554, 659, 880]); // A Major chord
+                    App.generativeMusic.increaseTempo();
+                }
+                
+                // Add text effect to Header
+                document.querySelector('.gradient-text').style.animation = 'pulse-blue 1s infinite';
+            }
+        }
+
+        /**
+         * 5. Generative Statistical Music (Web Audio API)
+         */
+        class StatisticalMusic {
+            constructor(ctx) {
+                this.ctx = ctx;
+                // Pentatonic scale frequencies for a pleasant, not-too-random sound
+                // Map to indices: 0, 1, 2, 3, 4, 5...
+                this.baseFreq = 220; // A3
+                this.scale = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]; // Semi-tones from base
+                this.isPlaying = false;
+                this.tempo = 400; // ms per note event attempt
+                this.timerId = null;
+            }
+
+            start() {
+                this.isPlaying = true;
+                this.playLoop();
+            }
+
+            // Box-Muller transform for normal distribution
+            randomNormal(mean = 0, stdDev = 1) {
+                let u = 1 - Math.random(); // Subtraction to flip [0, 1) to (0, 1]
+                let v = Math.random();
+                let z = Math.sqrt( -2.0 * Math.log( u ) ) * Math.cos( 2.0 * Math.PI * v );
+                return z * stdDev + mean;
+            }
+
+            playLoop() {
+                if(!this.isPlaying) return;
+
+                // Probability of playing a note in this tick (e.g., 60% chance) - Poisson-like arrival
+                if(Math.random() < 0.6) {
+                    // Pick a note based on normal distribution centered around middle of scale
+                    let indexFloat = this.randomNormal(this.scale.length / 2, 2);
+                    let index = Math.max(0, Math.min(this.scale.length - 1, Math.round(indexFloat)));
+                    
+                    let semiTones = this.scale[index];
+                    let freq = this.baseFreq * Math.pow(2, semiTones / 12);
+                    
+                    this.playNote(freq, 0.1, 0.5); // Soft, short notes
+                }
+
+                this.timerId = setTimeout(() => this.playLoop(), this.tempo);
+            }
+
+            playNote(freq, vol, duration) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.type = 'sine'; // Soft tone
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                
+                gain.gain.setValueAtTime(0, this.ctx.currentTime);
+                // Attack
+                gain.gain.linearRampToValueAtTime(vol, this.ctx.currentTime + 0.05);
+                // Release
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            }
+
+            playBlip(freq) {
+                this.playNote(freq, 0.3, 0.2);
+            }
+
+            playChord(freqs) {
+                freqs.forEach(f => this.playNote(f, 0.2, 2.0));
+            }
+
+            increaseTempo() {
+                this.tempo = 200; // Faster after winning
+            }
+        }
+
+        /**
+         * 6. Canvas Particle Fireworks
+         */
+        class FireworksSystem {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.particles = [];
+                this.active = false;
+                this.resize(window.innerWidth, window.innerHeight);
+            }
+            resize(w, h) {
+                this.canvas.width = w;
+                this.canvas.height = h;
+            }
+            startCelebration() {
+                this.active = true;
+                // Launch initial volleys
+                this.launch(this.canvas.width * 0.2, this.canvas.height);
+                this.launch(this.canvas.width * 0.8, this.canvas.height);
+                
+                // Continuous random launches
+                this.intervalId = setInterval(() => {
+                    if(Math.random() < 0.3) {
+                         this.launch(Math.random() * this.canvas.width, this.canvas.height);
+                    }
+                }, 500);
+
+                // Stop after a while to avoid battery drain
+                setTimeout(() => {
+                    clearInterval(this.intervalId);
+                }, 15000);
+            }
+
+            launch(x, y) {
+                // Launch a shell upwards
+                const targetY = this.canvas.height * 0.1 + Math.random() * this.canvas.height * 0.4;
+                this.createExplosion(x, targetY, this.getRandomColor());
+            }
+
+            getRandomColor() {
+                const colors = ['#ff7b00', '#00e5ff', '#9d4edd', '#ffffff', '#ffd1a3'];
+                return colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            createExplosion(x, y, color) {
+                const count = 50 + Math.random() * 50;
+                for(let i=0; i<count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = Math.random() * 5 + 2;
+                    this.particles.push({
+                        x: x,
+                        y: y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        color: color,
+                        alpha: 1,
+                        decay: Math.random() * 0.015 + 0.015
+                    });
+                }
+            }
+
+            draw() {
+                if(!this.active && this.particles.length === 0) return;
+                
+                // Trail effect
+                this.ctx.fillStyle = 'rgba(10, 8, 26, 0.2)';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                for(let i = this.particles.length - 1; i >= 0; i--) {
+                    let p = this.particles[i];
+                    
+                    // Physics
+                    p.vy += 0.05; // Gravity
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.alpha -= p.decay;
+
+                    if(p.alpha <= 0) {
+                        this.particles.splice(i, 1);
+                        continue;
+                    }
+
+                    // Draw
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.globalAlpha = p.alpha;
+                    this.ctx.fill();
+                }
+                this.ctx.globalAlpha = 1;
+            }
+        }
+
+        /**
+         * 7. Easter Egg Logic
+         */
+        function triggerEasterEgg() {
+            // Visual explosion of math symbols
+            const symbols = ['μ', 'σ', 'Variance', 'p-value', 'E(X)', 'H₀', 'Z-score'];
+            for(let i=0; i<20; i++) {
+                const el = document.createElement('div');
+                el.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                el.style.position = 'fixed';
+                el.style.left = window.innerWidth / 2 + 'px';
+                el.style.top = window.innerHeight / 2 + 'px';
+                el.style.color = 'var(--accent-blue)';
+                el.style.fontFamily = 'var(--font-mono)';
+                el.style.fontWeight = 'bold';
+                el.style.pointerEvents = 'none';
+                el.style.zIndex = 1000;
+                
+                // Random trajectory
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 200 + Math.random() * 300;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                el.style.transition = 'all 1s cubic-bezier(0.1, 0.8, 0.2, 1)';
+                document.body.appendChild(el);
+
+                // Trigger animation next frame
+                requestAnimationFrame(() => {
+                    el.style.transform = `translate(${tx}px, ${ty}px) scale(${Math.random()*2})`;
+                    el.style.opacity = '0';
+                });
+
+                // Cleanup
+                setTimeout(() => el.remove(), 1000);
+            }
+            
+            if(App.generativeMusic) {
+                // Play a weird glissando sound
+                const osc = App.audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(100, App.audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(2000, App.audioCtx.currentTime + 0.5);
+                osc.connect(App.audioCtx.destination);
+                osc.start();
+                osc.stop(App.audioCtx.currentTime + 0.5);
+            }
+        }
+    </script>
+</body>
+</html>
